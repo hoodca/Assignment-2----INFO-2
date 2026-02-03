@@ -1,0 +1,128 @@
+User: I Have my code here, I get a FG accuracy for each player in each sesason. How do I get the code to return season yeears and player names along with the accuracies?
+
+GitHub Copilot: I'll help you modify the code to include player names and season years. You need to read those columns from the CSV as well. Let me update your code: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+The changes:
+
+1. **Updated `usecols`** to `(0, 1, 7, 8)` to include player names (column 0) and seasons (column 1) from your CSV
+2. **Extracted** `player_names` and `seasons` from the data array
+3. **Formatted output** with a loop that displays each player's name, season, and field goal accuracy in a readable format
+
+If columns 0 and 1 don't contain the player names and seasons in your CSV, just adjust the column indices in `usecols` to match your actual CSV structure.
+
+Made changes.
+
+User: This is great, but I need player names (column 4) not league names (column 0)
+
+GitHub Copilot: Read [](file:///c%3A/Users/camjh/OneDrive/Documents/INFO%202/%23%20Assignment%202%20-%20Numpy.py)
+
+Perfect! I can see you've already updated it to use column 4 for player names and column 2 for seasons. The code now reads the correct columns from your CSV file. The current configuration should display player names along with their seasons and field goal accuracy.
+
+User: Issue, these are myu outputs:Ukrainian-Superleague          | 2019 - 2020 | FG%: 0.321
+Ukrainian-Superleague          | 2019 - 2020 | FG%: 0.471
+Ukrainian-Superleague          | 2019 - 2020 | FG%: 0.250
+Ukrainian-Superleague          | 2019 - 2020 | FG%: 0.312
+Ukrainian-Superleague          | 2019 - 2020 | FG%: 0.067
+Ukrainian-Superleague          | 2019 - 2020 | FG%: 0.000
+Ukrainian-Superleague  I still get league names
+
+GitHub Copilot: Read [](file:///c%3A/Users/camjh/OneDrive/Documents/INFO%202/%23%20Assignment%202%20-%20Numpy.py)
+
+It looks like column 4 might not be the player names column after all. Let me add a quick diagnostic to check what's in different columns of your CSV: 
+
+Using "Replace String in File"
+
+User: Heres the csv
+
+GitHub Copilot: Read [](file:///c%3A/Users/camjh/Downloads/stats/full_stats.csv#1-1), lines 1 to 5
+
+Perfect! I can see the structure. Player names are in column 3 (0-indexed), Season is in column 1, and FGM/FGA are in columns 7 and 8. Let me fix your code: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+Fixed! The correct columns are:
+- Column 3 for Player names
+- Column 1 for Season
+- Columns 7 and 8 for FGM and FGA
+
+Now it should display the actual player names like "Shaquille O'Neal", "Vince Carter", etc.
+
+Made changes.
+
+User: Why am  I not getting blocks steals etc, in my output?
+
+GitHub Copilot: Read [](file:///c%3A/Users/camjh/OneDrive/Documents/INFO%202/%23%20Assignment%202%20-%20Numpy.py#1-1), lines 1 to 30
+
+Read [](file:///c%3A/Users/camjh/OneDrive/Documents/INFO%202/%23%20Assignment%202%20-%20Numpy.py#31-31), lines 31 to 49
+
+You're reading the wrong columns! Looking at the CSV header:
+- Season is column 1 ✓
+- Player is column 3 ✓
+- But you're reading columns 6, 7, 8, 19, 20, 21
+
+The issue is the order in `usecols`. You have `(1, 3, 6, 7, 8, 19, 20, 21)` but then you're treating them as if they're in that same order in your data array. Let me check the CSV columns again:
+
+From the CSV: `League,Season,Stage,Player,Team,GP,MIN,FGM,FGA,...,AST,STL,BLK,PTS`
+
+- MIN is column 6 ✓
+- FGM is column 7 ✓  
+- FGA is column 8 ✓
+- STL is column 19 ✓
+- BLK is column 20 ✓
+- PTS is column 21 ✓
+
+But in your code, you're mixing up the indices after reading. When you read `usecols=(1, 3, 6, 7, 8, 19, 20, 21)`, the data array gets reorganized:
+- data[:, 0] = Season (column 1)
+- data[:, 1] = Player (column 3)
+- data[:, 2] = MIN (column 6)
+- data[:, 3] = FGM (column 7)
+- data[:, 4] = FGA (column 8)
+- data[:, 5] = STL (column 19)
+- data[:, 6] = BLK (column 20)
+- data[:, 7] = PTS (column 21) 
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Using "Replace String in File"
+
+
+```
+
+```
+Fixed! The problem was that when you use `usecols=(1, 3, 6, 7, 8, 19, 20, 21)`, numpy creates a new array with those columns in order as indices 0-7. You had the column order mixed up - player_names and seasons were swapped, and the stats weren't aligned correctly. Now blocks and steals should display properly.
+
+Made changes.
+
+User: print("\nAverage FG Accuracy, PPM, Blocks per Game, and Steals per Game for each player in each season:")
+print("-" * 100)
+for i in range(len(player_names)):
+    print(f"{player_names[i]:30s} | {seasons[i]:10s} | FG%: {field_goal_accuracy[i]:.3f} | PPM: {ppm[i]:.2f} | BPG: {blocks_per_game[i]:.2f} | SPG: {steals_per_game[i]:.2f}")
+print("-" * 100) I want it to display all stats, whats going wrongh
+
+GitHub Copilot: Looking at the CSV structure, STL and BLK columns (19 and 20) contain total stats, not per-game stats. To get blocks per game and steals per game, you need to divide by GP (games played), which is column 5. You're not reading that column yet. 
+
+Using "Replace String in File"
+
+Using "Replace String in File"
+
+User: No I mean it won''t display fg accuracy alongside the other variables which are fine
+
+GitHub Copilot: Looking at your code, you have the print statement that should display all four stats together. The issue might be that you have two separate print sections - one showing just FG accuracy and another showing the other stats. Can you scroll up in your code to see if there's another print section above line 34? If so, you might want to remove the first one and keep only this combined output.
+
+If that's not the issue, can you show me the actual output you're getting? That will help me understand what's displaying and what's not.
